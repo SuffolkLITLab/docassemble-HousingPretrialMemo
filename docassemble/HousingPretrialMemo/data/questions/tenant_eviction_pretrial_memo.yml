@@ -170,7 +170,7 @@ fields:
 ---
 id: any other users
 question: |
-  Is another tenant filing with you?
+  Will one more tenant file with you?
 fields:
   - no label: users.there_is_another 
     datatype: yesnoradio
