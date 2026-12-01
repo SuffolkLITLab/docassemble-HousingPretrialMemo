@@ -5,26 +5,39 @@ include:
 comment: |
   The metadata section controls the tab title and saved interview title. You can delete this section if you include this YAML file in another YAML file.
 metadata:
-  title: |
-    Tenant's pre-trial memorandum
-  short title: |
-    Tenant's pre-trial memo
-  description: |
-    This is a pre-trial memorandum for the Defendant (Tenant) to provide to the Court during a scheduled pre-trial conference regarding a possible eviction.
-  LIST_Topics:
-    - HO-00-00-00-00
+  title: Prepare a tenant’s pretrial memo for a Massachusetts eviction case
+  description: List the facts, papers, and witnesses for your eviction trial. Make a draft you can
+    edit in Word.
+  short title: Tenant pretrial memo
+  can_I_use_this_form: Use this if you are a tenant and the court has asked you to file your own memo for an eviction trial.
+  before_you_start: Find the court’s order. Gather your case number, witness names, and the papers
+    you plan to use.
+  when_you_are_finished: Open the Word file. Check each fact and follow the court’s order for signing,
+    sharing, and filing it.
+  form_titles:
+  - Defendant’s Pretrial Memorandum
+  LIST_topics:
+  - HO-02-03-02-01
   tags:
-    - HO-00-00-00-00
+  - HO-02-03-02-01
   authors:
-    - Brianna Savard
-    - Joelle Ataya
-    - Quinten Steenhuis
+  - Brianna Savard
+  - Joelle Ataya
+  - Quinten Steenhuis
+  jurisdiction: NAM-US-US+MA
+  languages:
+  - en
+  help_page_url: https://www.mass.gov/rules-of-civil-procedure/civil-procedure-rule-16-pre-trial-procedure-formulating-issues
+  help_page_title: Massachusetts pretrial procedure
+  maturity: testing
+  integrated_efiling: false
+  integrated_email_filing: false
 ---
 code: |
-  github_repo_name = "docassemble-HousingPretrialMemo"
+  github_repo_name = "docassemble-MATenantEvictionPretrialMemo"
 ---
-code: |
-  interview_short_title = "Draft a pre-trial memorandum for a housing jury trial"    
+template: interview_short_title
+content: Prepare your eviction pretrial memo
 ---
 features:
   navigation: True
@@ -47,8 +60,9 @@ id: interview_order_housing_eviction_pretrial_memorandum
 code: |
   # This is a placeholder to control logic flow in this interview
 
-  al_intro_screen 
-  housing_eviction_pretrial_memorandum_intro
+  al_intro_screen
+  if not housing_eviction_pretrial_memorandum_intro:
+    joint_or_no_order
   # Set the allowed ys for this interview
   allowed_courts = [
       'Boston Municipal Court',
@@ -60,14 +74,14 @@ code: |
   users.gather()
   users[0].address.address
   trial_court
-  have_lease
+  agreed_facts
   statement_of_the_case
   contested_issues_of_fact
   contested_exhibits
   plaintiff_witnesses
   set_progress(10.0)
   defendant_estimated_trial_time
-  date_of_settlement_meeting
+  settlement_scheduled
   # Set the answer file name.
   set_parts(subtitle=str(users))
   set_progress(20.0)
@@ -80,6 +94,33 @@ code: |
   signature_date
   # Save (anonymized) interview statistics.
   store_variables_snapshot(data={'zip': users[0].address.zip})
+  # A changed document needs a new preview and signature.
+  current_signature_answers = [
+    str(users),
+    str(other_parties),
+    users[0].address.on_one_line(),
+    users[0].phone_numbers(),
+    users[0].email_address(),
+    str(trial_court),
+    str(docket_number),
+    str(signature_date),
+    statement_of_the_case,
+    agreed_facts,
+    contested_issues_of_law,
+    contested_issues_of_fact,
+    contested_exhibits,
+    uncontested_exhibits,
+    plaintiff_witnesses,
+    defendant_witnesses,
+    plaintiff_experts if are_experts else '',
+    defendant_experts if are_experts else '',
+    defendant_estimated_trial_time,
+    plaintiff_estimated_trial_time,
+    str(date_of_settlement_meeting) if settlement_scheduled else '',
+  ]
+  if defined("users[0].signature") and (not defined("signed_answers") or current_signature_answers != signed_answers):
+    undefine("users[0].signature", "users[0].typed_signature", "basic_questions_signature_flow", "housing_eviction_pretrial_memorandum_preview_question")
+  signed_answers = current_signature_answers
   housing_eviction_pretrial_memorandum_preview_question # Pre-canned preview screen
   basic_questions_signature_flow
   users[0].signature
@@ -89,20 +130,30 @@ code: |
 comment: |
   This question is used to introduce your interview. Please customize
 id: Housing Pre-Trial Memorandum for Defendant
-continue button field: housing_eviction_pretrial_memorandum_intro
 question: |
-  Housing Pre-Trial Memorandum for Defendant
+  Prepare your pretrial memo
 subquestion: |
-  This is a letter to be completed before trial by the defendant (tenant) for the Court if the plaintiff (landlord) is threatening eviction.
+  Read the judge’s order. This form helps you write your own memo for an eviction trial. A joint memo is one paper that both sides prepare together.
+fields:
+  - Did the judge ask you to file your own memo?: housing_eviction_pretrial_memorandum_intro
+    datatype: yesnoradio
+---
+id: joint memo or no order
+event: joint_or_no_order
+question: Check what the judge asked for
+subquestion: |
+  If the judge asked for a joint memo, follow the order to prepare it with the other side. If you are unsure what to file, ask the court clerk about the order. [Find your court](https://www.mass.gov/courthouse-locator).
+buttons:
+  - Exit: exit
 ---
 id: Review your form before you sign it
 continue button field: housing_eviction_pretrial_memorandum_preview_question
 question: |
   Review your form before you sign it
 subquestion: |
-  Here is a preview of the form you'll sign on the next page. 
-  
-   ${ pdf_concatenate(housing_eviction_pretrial_memorandum_attachment['preview'], filename='housing_eviction_pretrial_memorandum.pdf')}
+  Read your draft. [Change an answer](${ url_action('review_housing_eviction_pretrial_memorandum') }).
+
+   ${ pdf_concatenate(housing_eviction_pretrial_memorandum_attachment['preview'], filename='housing-eviction-pretrial-memorandum.pdf')}
 ---
 id: your name
 question:  |
@@ -115,13 +166,13 @@ fields:
   - Suffix: users[0].name.suffix
     code: |
       name_suffix()
-    required: False  
+    required: False
 ---
 id: any other users
 question: |
-  Is another tenant filing with you?
+  Will one more tenant file with you?
 fields:
-  - no label: users.there_is_another 
+  - no label: users.there_is_another
     datatype: yesnoradio
 ---
 id: other users names
@@ -139,7 +190,7 @@ fields:
 id: is there an opposing party?
 question: |
   % if users == plaintiffs:
-  Is there a **defendant** or respondent in this case? 
+  Is there a **defendant** or respondent in this case?
   % else:
   Is there a **plaintiff** or landlord in this case?
   % endif
@@ -150,11 +201,11 @@ fields:
 id: docket number
 question: |
   What is the docket number for your case?
-subquestion: The docket number is usually found in the top right corner of the Summons and Complaint.
+subquestion: Look for the case number at the top of your court papers.
 fields:
   - no label: docket_number
     required: False
-    help: The docket number can usually be found in the top right corner of the Summons and Complaint.
+    help: Copy the number from your court papers.
 ---
 id: your address
 question: |
@@ -170,7 +221,7 @@ fields:
   - State: users[0].address.state
     code: |
       states_list()
-    default: MA      
+    default: MA
   - Zip: users[0].address.zip
     required: False
 ---
@@ -184,11 +235,11 @@ question: |
   % endif
 subquestion: |
   Click "${word("Add another")}" to add more.
-list collect: 
+list collect:
   enable: True
   label: |
     % if users==plaintiffs:
-    Defendant/Respondent ${i+1}    
+    Defendant/Respondent ${i+1}
     % else:
      ${i+1})
     % endif
@@ -204,15 +255,15 @@ fields:
       is: "individual"
   - Last name: other_parties[i].name.last
     show if:
-      variable: other_parties[i].person_type      
+      variable: other_parties[i].person_type
       is: "individual"
   - Suffix: other_parties[i].name.suffix
     code: |
       name_suffix()
     show if:
-      variable: other_parties[i].person_type      
+      variable: other_parties[i].person_type
       is: "individual"
-    required: False      
+    required: False
   - Name of organization or business: other_parties[i].name.first
     show if:
       variable: other_parties[i].person_type
@@ -223,7 +274,7 @@ question: |
   When will you file this memorandum?
 subquestion: |
   The default is "today". Change the date if you plan to file another day.
-fields: 
+fields:
   - Date: signature_date
     datatype: date
     default: ${today().format("yyyy-MM-dd")}
@@ -232,44 +283,41 @@ id: Building your case
 question: |
   Tell the court why the landlord should not evict you
 fields:
-  - 'What help are you asking from the court?': statement_of_the_case
+  - 'What do you want the judge to do?': statement_of_the_case
     input type: area
 ---
-id: Information about the tenants rental property
+id: agreed facts
 question: |
-  Tell the court about the property you are renting
+  Which facts do both sides agree on?
+subquestion: |
+  Include only facts you and your landlord agree are true. If you have not agreed on any facts, say so.
 fields:
-  - 'I do not have a lease': have_lease
-    datatype: yesno
-  - 'When did your lease start?': lease_start_date
-    datatype: date
-    hide if: have_lease
-  - 'What is the current market value of the rental property?': property_market_value
-    help: 'Write N/A if not applicable or you do not know.'
+  - Facts both sides agree on: agreed_facts
+    datatype: area
 ---
 id: Explain the issues
 question: |
   Explain the issues between you and the Landlord
 subquestion: |
-  The issue(s) of law is a brief statement of the legal reason(s) why you should not be evicted.
+  Tell the judge where you and your landlord disagree.
 fields:
   - 'Issues of law': contested_issues_of_law
     input type: area
-    help: i.e. whether you paid rent
+    help: For example, do you disagree about which law applies?
   - 'Issues of fact': contested_issues_of_fact
     input type: area
-    help: i.e. what the law is and why it benefits your case.
+    help: For example, do you disagree about whether you paid rent?
 ---
 id: Evidence
 question: |
-  Describe the evidence
+  What papers or other proof will you use?
 fields:
-  - 'Evidence contested': contested_exhibits
+  - 'Proof the other side objects to': contested_exhibits
     input type: area
-    help: i.e. rent payment receipts, communications between parties, etc.
-  - 'Evidence not contested': uncontested_exhibits
+    help: For example, rent receipts, texts, or photos.
+  - 'Proof both sides agree to use': uncontested_exhibits
     input type: area
-    help: i.e. rent payment receipts, communications between parties, etc.
+    help: For example, rent receipts, texts, or photos.
 ---
 id: "Building your case 2"
 question: |
@@ -282,7 +330,7 @@ fields:
   - 'Witnesses for the tenant': defendant_witnesses
     input type: area
     help:  |
-      i.e. yourself.          
+      i.e. yourself.
       Write 'N/A' if there are none or you do not know.
   - 'All or some witnesses are experts': are_experts
     datatype: yesno
@@ -301,7 +349,7 @@ fields:
 ---
 id: How much time do you need
 question: |
-  How much time do you need to plead your case?
+  How much time will you need at trial?
 fields:
   - 'Your time': defendant_estimated_trial_time
     help: |
@@ -310,10 +358,11 @@ fields:
     help: |
       i.e. 30 minutes, 1 hour, etc.
     required: False
-  - 'Date of settlement meeting': date_of_settlement_meeting
-    help: |
-      Whether it has already occured or will occur
+  - Has the court set a date for a settlement meeting?: settlement_scheduled
+    datatype: yesnoradio
+  - Meeting date: date_of_settlement_meeting
     datatype: date
+    show if: settlement_scheduled
 ---
 event: download_housing_pretrial_memo
 progress: 100
@@ -321,37 +370,33 @@ id: download Your form is ready to download
 question: |
   Your form is ready to download
 subquestion: |
-  Thank you ${users}. Your form is ready to download.
-  This app created a draft that you should continue to edit to make it
-  accurate.
-  
-  Below is a preview of your form.
-  
+  Open the Word file and read the whole memo. Check each fact and the names of your witnesses. After any edits, sign the finished memo. Check the topics, dates and copies your judge asks for. Follow the order to share and file your memo. [Read how to get ready for court](https://www.masslegalhelp.org/courts-hearings-language-rights/courts-massachusetts/going-court-getting-ready).
+
+  [Change your answers](${ url_action('review_housing_eviction_pretrial_memorandum') }).
+
   ${ al_user_bundle.download_list_html(format="docx") }
-  
-  ${ al_user_bundle.send_button_html() }
-  
 ---
 objects:
-  - housing_eviction_pretrial_memorandum_attachment: ALDocument.using(title="Housing Pretrial Memo", filename="tenants_pretrial_memo", enabled=True)
+  - housing_eviction_pretrial_memorandum_attachment: ALDocument.using(title="Housing Pretrial Memo", filename="tenant-eviction-pretrial-memo", enabled=True)
 ---
 objects:
-  - al_user_bundle: ALDocumentBundle.using(title="Housing pretrial memo", filename="tenants_pretrial_memo", enabled=True, elements=[housing_eviction_pretrial_memorandum_attachment])
-  - al_court_bundle: ALDocumentBundle.using(title="Housing pretrial memo", filename="tenants_pretrial_memo", enabled=True, elements=[housing_eviction_pretrial_memorandum_attachment])
+  - al_user_bundle: ALDocumentBundle.using(title="Housing pretrial memo", filename="tenant-eviction-pretrial-memo", enabled=True, elements=[housing_eviction_pretrial_memorandum_attachment])
+  - al_court_bundle: ALDocumentBundle.using(title="Housing pretrial memo", filename="tenant-eviction-pretrial-memo", enabled=True, elements=[housing_eviction_pretrial_memorandum_attachment])
 ---
 attachment:
     variable name: housing_eviction_pretrial_memorandum_attachment[i]
     name: Defendant's Housing Pre-Trial Memo
-    filename: Defendants_Housing_PreTrial_Memo
+    filename: tenant-eviction-pretrial-memo
+    tagged pdf: True
     docx template file: tenant_eviction_pretrial_memo.docx
 ---
 id: housing_eviction_pretrial_memorandum review screen
 event: review_housing_eviction_pretrial_memorandum
 question: |
-  Placeholder Review Screen
+  Check your answers
 subquestion: |
   Edit your answers below
-review: 
+review:
   - Edit: contested_issues_of_fact
     button: |
       What are the contested issues of fact?:
@@ -368,13 +413,13 @@ review:
     button: |
       What is your address?:
       ${ users[0].address.on_one_line() }
-  - Edit: property_market_value
+  - Edit: agreed_facts
     button: |
-      What is the current market value of the rental property? (If you do not know, write "Not Known"):
-      > ${ single_paragraph(property_market_value) }
+      Facts you both agree on:
+      > ${ agreed_facts }
   - Edit: contested_exhibits
     button: |
-      List any contested exhibits (i.e. rent payment receipts, communications between parties, etc.):
+      List any contested exhibits (For example, rent receipts, texts, or photos.):
       > ${ single_paragraph(contested_exhibits) }
   - Edit: plaintiff_estimated_trial_time
     button: |
@@ -382,33 +427,33 @@ review:
       ${ plaintiff_estimated_trial_time }
   - Edit: uncontested_exhibits
     button: |
-      List any uncontested exhibits (i.e. rent payment receipts, communications between parties, etc.):
+      List any uncontested exhibits (For example, rent receipts, texts, or photos.):
       > ${ single_paragraph(uncontested_exhibits) }
-  - Edit: date_of_settlement_meeting
+  - Edit: settlement_scheduled
     button: |
-      What date has a settlement meeting occurred or will occur?:
-      ${ date_of_settlement_meeting.format() }
-  - Edit: lease_start_date
-    button: |
-      What date did the tenancy begin per the lease?:
-      ${ lease_start_date.format() }
+      Settlement meeting · ${ date_of_settlement_meeting if settlement_scheduled else 'No date set' }
   - Edit: contested_issues_of_law
     button: |
       What are the contested issues of law?:
       > ${ single_paragraph(contested_issues_of_law) }
   - Edit: plaintiff_witnesses
     button: |
-      What are the names of any witnesses for the Plaintiff/Landlord?:
+      Witnesses for the landlord:
       > ${ single_paragraph(plaintiff_witnesses) }
   - Edit: defendant_witnesses
     button: |
-      What are the names of any witnesses for the Defendant/Tenant?:
+      Witnesses for the tenant:
       > ${ single_paragraph(defendant_witnesses) }
+  - Edit: are_experts
+    button: |
+      Expert witnesses
   - Edit: plaintiff_experts
+    show if: are_experts
     button: |
       What are the names of any experts for the Plaintiff/Landlord?:
       > ${ single_paragraph(plaintiff_experts) }
   - Edit: defendant_experts
+    show if: are_experts
     button: |
       What are the names of any experts for the Defendant/Tenant?:
       > ${ single_paragraph(defendant_experts) }
@@ -418,7 +463,7 @@ review:
       ${ trial_court }
   - Edit: users[0].name.first
     button: |
-      users[0]:
+      Your name:
       ${ users[0] }
   - Edit: defendants[0].name.first
     button: |
@@ -430,13 +475,13 @@ review:
       ${ plaintiffs }
   - Edit: users[0].signature
     button: |
-      users[0].signature:
+      Your signature:
       ${ users[0].signature }
   - Edit: docket_number
     button: |
-      docket_number:
+      Case number:
       ${ docket_number }
   - Edit: signature_date
     button: |
-      signature_date:
+      Filing date:
       ${ signature_date }
