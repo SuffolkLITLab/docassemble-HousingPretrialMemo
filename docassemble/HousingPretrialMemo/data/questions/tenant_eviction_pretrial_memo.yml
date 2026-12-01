@@ -9,8 +9,7 @@ metadata:
   description: List the facts, papers, and witnesses for your eviction trial. Make a draft you can
     edit in Word.
   short title: Tenant pretrial memo
-  can_I_use_this_form: Use this if you are a tenant and the court has asked for a pretrial memo in
-    your eviction case.
+  can_I_use_this_form: Use this if you are a tenant and the court has asked you to file your own memo for an eviction trial.
   before_you_start: Find the court’s order. Gather your case number, witness names, and the papers
     you plan to use.
   when_you_are_finished: Open the Word file. Check each fact and follow the court’s order for signing,
@@ -62,7 +61,8 @@ code: |
   # This is a placeholder to control logic flow in this interview
 
   al_intro_screen 
-  housing_eviction_pretrial_memorandum_intro
+  if not housing_eviction_pretrial_memorandum_intro:
+    joint_or_no_order
   # Set the allowed ys for this interview
   allowed_courts = [
       'Boston Municipal Court',
@@ -130,11 +130,21 @@ code: |
 comment: |
   This question is used to introduce your interview. Please customize
 id: Housing Pre-Trial Memorandum for Defendant
-continue button field: housing_eviction_pretrial_memorandum_intro
 question: |
   Prepare your pretrial memo
 subquestion: |
-  Use this if the court asked you for a pretrial memo in an eviction case. It lists what you plan to show at trial. Check the judge’s order for what to include and when to file.
+  Read the judge’s order. This form helps you write your own memo for an eviction trial. A joint memo is one paper that both sides prepare together.
+fields:
+  - Did the judge ask you to file your own memo?: housing_eviction_pretrial_memorandum_intro
+    datatype: yesnoradio
+---
+id: joint memo or no order
+event: joint_or_no_order
+question: Check what the judge asked for
+subquestion: |
+  If the judge asked for a joint memo, follow the order to prepare it with the other side. If you are unsure what to file, ask the court clerk about the order. [Find your court](https://www.mass.gov/courthouse-locator).
+buttons:
+  - Exit: exit
 ---
 id: Review your form before you sign it
 continue button field: housing_eviction_pretrial_memorandum_preview_question
