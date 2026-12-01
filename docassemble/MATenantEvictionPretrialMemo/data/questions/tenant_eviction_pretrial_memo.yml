@@ -370,7 +370,7 @@ id: download Your form is ready to download
 question: |
   Your form is ready to download
 subquestion: |
-  Open the Word file and read the whole memo. Check each fact and the names of your witnesses. After any edits, sign the finished memo. Follow the court’s order to share and file it.
+  Open the Word file and read the whole memo. Check each fact and the names of your witnesses. After any edits, sign the finished memo. Check the topics, dates and copies your judge asks for. Follow the order to share and file your memo. [Read how to get ready for court](https://www.masslegalhelp.org/courts-hearings-language-rights/courts-massachusetts/going-court-getting-ready).
 
   [Change your answers](${ url_action('review_housing_eviction_pretrial_memorandum') }).
 
@@ -387,6 +387,7 @@ attachment:
     variable name: housing_eviction_pretrial_memorandum_attachment[i]
     name: Defendant's Housing Pre-Trial Memo
     filename: tenant-eviction-pretrial-memo
+    tagged pdf: True
     docx template file: tenant_eviction_pretrial_memo.docx
 ---
 id: housing_eviction_pretrial_memorandum review screen
