@@ -42,7 +42,7 @@ def find_package_data(where='.', package='', exclude=standard_exclude, exclude_d
                 out.setdefault(package, []).append(prefix+name)
     return out
 
-setup(name='docassemble.HousingPretrialMemo',
+setup(name='docassemble.MATenantEvictionPretrialMemo',
       version='0.1.0',
       description='List the facts, papers, and witnesses for your eviction trial. Make a draft you can edit in Word.',
       long_description=open('README.md', encoding='utf-8').read(),
@@ -50,10 +50,10 @@ setup(name='docassemble.HousingPretrialMemo',
       author='Joelle Ataya',
       author_email='bsavard@suffolk.edu',
       license='The MIT License (MIT)',
-      url='https://github.com/SuffolkLITLab/docassemble-HousingPretrialMemo',
+      url='https://github.com/SuffolkLITLab/docassemble-MATenantEvictionPretrialMemo',
       packages=find_namespace_packages(),
       install_requires=['docassemble.AssemblyLine', 'docassemble.MassAccess'],
       zip_safe=False,
-      package_data=find_package_data(where='docassemble/HousingPretrialMemo/', package='docassemble.HousingPretrialMemo'),
+      package_data=find_package_data(where='docassemble/MATenantEvictionPretrialMemo/', package='docassemble.MATenantEvictionPretrialMemo'),
      )
 

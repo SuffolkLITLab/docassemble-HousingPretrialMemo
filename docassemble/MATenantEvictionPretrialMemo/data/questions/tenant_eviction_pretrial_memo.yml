@@ -34,7 +34,7 @@ metadata:
   integrated_email_filing: false
 ---
 code: |
-  github_repo_name = "docassemble-HousingPretrialMemo"
+  github_repo_name = "docassemble-MATenantEvictionPretrialMemo"
 ---
 template: interview_short_title
 content: Prepare your eviction pretrial memo
@@ -60,7 +60,7 @@ id: interview_order_housing_eviction_pretrial_memorandum
 code: |
   # This is a placeholder to control logic flow in this interview
 
-  al_intro_screen 
+  al_intro_screen
   if not housing_eviction_pretrial_memorandum_intro:
     joint_or_no_order
   # Set the allowed ys for this interview
@@ -152,8 +152,8 @@ question: |
   Review your form before you sign it
 subquestion: |
   Read your draft. [Change an answer](${ url_action('review_housing_eviction_pretrial_memorandum') }).
-  
-   ${ pdf_concatenate(housing_eviction_pretrial_memorandum_attachment['preview'], filename='housing_eviction_pretrial_memorandum.pdf')}
+
+   ${ pdf_concatenate(housing_eviction_pretrial_memorandum_attachment['preview'], filename='housing-eviction-pretrial-memorandum.pdf')}
 ---
 id: your name
 question:  |
@@ -166,13 +166,13 @@ fields:
   - Suffix: users[0].name.suffix
     code: |
       name_suffix()
-    required: False  
+    required: False
 ---
 id: any other users
 question: |
   Will one more tenant file with you?
 fields:
-  - no label: users.there_is_another 
+  - no label: users.there_is_another
     datatype: yesnoradio
 ---
 id: other users names
@@ -190,7 +190,7 @@ fields:
 id: is there an opposing party?
 question: |
   % if users == plaintiffs:
-  Is there a **defendant** or respondent in this case? 
+  Is there a **defendant** or respondent in this case?
   % else:
   Is there a **plaintiff** or landlord in this case?
   % endif
@@ -221,7 +221,7 @@ fields:
   - State: users[0].address.state
     code: |
       states_list()
-    default: MA      
+    default: MA
   - Zip: users[0].address.zip
     required: False
 ---
@@ -235,11 +235,11 @@ question: |
   % endif
 subquestion: |
   Click "${word("Add another")}" to add more.
-list collect: 
+list collect:
   enable: True
   label: |
     % if users==plaintiffs:
-    Defendant/Respondent ${i+1}    
+    Defendant/Respondent ${i+1}
     % else:
      ${i+1})
     % endif
@@ -255,15 +255,15 @@ fields:
       is: "individual"
   - Last name: other_parties[i].name.last
     show if:
-      variable: other_parties[i].person_type      
+      variable: other_parties[i].person_type
       is: "individual"
   - Suffix: other_parties[i].name.suffix
     code: |
       name_suffix()
     show if:
-      variable: other_parties[i].person_type      
+      variable: other_parties[i].person_type
       is: "individual"
-    required: False      
+    required: False
   - Name of organization or business: other_parties[i].name.first
     show if:
       variable: other_parties[i].person_type
@@ -274,7 +274,7 @@ question: |
   When will you file this memorandum?
 subquestion: |
   The default is "today". Change the date if you plan to file another day.
-fields: 
+fields:
   - Date: signature_date
     datatype: date
     default: ${today().format("yyyy-MM-dd")}
@@ -330,7 +330,7 @@ fields:
   - 'Witnesses for the tenant': defendant_witnesses
     input type: area
     help:  |
-      i.e. yourself.          
+      i.e. yourself.
       Write 'N/A' if there are none or you do not know.
   - 'All or some witnesses are experts': are_experts
     datatype: yesno
@@ -377,16 +377,16 @@ subquestion: |
   ${ al_user_bundle.download_list_html(format="docx") }
 ---
 objects:
-  - housing_eviction_pretrial_memorandum_attachment: ALDocument.using(title="Housing Pretrial Memo", filename="tenants_pretrial_memo", enabled=True)
+  - housing_eviction_pretrial_memorandum_attachment: ALDocument.using(title="Housing Pretrial Memo", filename="tenant-eviction-pretrial-memo", enabled=True)
 ---
 objects:
-  - al_user_bundle: ALDocumentBundle.using(title="Housing pretrial memo", filename="tenants_pretrial_memo", enabled=True, elements=[housing_eviction_pretrial_memorandum_attachment])
-  - al_court_bundle: ALDocumentBundle.using(title="Housing pretrial memo", filename="tenants_pretrial_memo", enabled=True, elements=[housing_eviction_pretrial_memorandum_attachment])
+  - al_user_bundle: ALDocumentBundle.using(title="Housing pretrial memo", filename="tenant-eviction-pretrial-memo", enabled=True, elements=[housing_eviction_pretrial_memorandum_attachment])
+  - al_court_bundle: ALDocumentBundle.using(title="Housing pretrial memo", filename="tenant-eviction-pretrial-memo", enabled=True, elements=[housing_eviction_pretrial_memorandum_attachment])
 ---
 attachment:
     variable name: housing_eviction_pretrial_memorandum_attachment[i]
     name: Defendant's Housing Pre-Trial Memo
-    filename: Defendants_Housing_PreTrial_Memo
+    filename: tenant-eviction-pretrial-memo
     docx template file: tenant_eviction_pretrial_memo.docx
 ---
 id: housing_eviction_pretrial_memorandum review screen
@@ -395,7 +395,7 @@ question: |
   Check your answers
 subquestion: |
   Edit your answers below
-review: 
+review:
   - Edit: contested_issues_of_fact
     button: |
       What are the contested issues of fact?:
